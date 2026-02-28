@@ -1,0 +1,68 @@
+# ARCH Pipeline Configuration
+# 数据源配置 - 根据实际情况修改
+
+data_sources:
+  arch:
+    name: "Accountability Resource Center Hawaii"
+    base_url: "https://arch.k12.hi.us"
+    data_path: "data/raw/arch"
+    years:
+      - 2020
+      - 2021
+      - 2022
+      - 2023
+      - 2024
+      - 2025
+    
+    # 预期文件模式（用于验证下载是否完整）
+    expected_files:
+      - "*Proficiency*.xlsx"
+      - "*Participation*.xlsx"
+      - "*Graduation*.xlsx"
+      - "*Chronic_Absenteeism*.xlsx"
+
+# 数据质量检查阈值
+quality_thresholds:
+  min_schools: 250  # 夏威夷应该至少有这么多学校
+  max_schools: 400
+  min_years: 6      # 2020-2025
+  max_null_rate: 0.3  # 允许最多30%的缺失值
+
+# 输出配置
+output:
+  db_path: "data/arch_pipeline.db"
+  json_dir: "output"
+  
+  # 导出的JSON文件列表
+  json_files:
+    - schools.json           # 学校基本信息
+    - metrics_by_year.json   # 年度指标汇总
+    - roi_analysis.json      # 投入产出分析
+    - school_detail.json     # 单校详细数据
+
+# 数据维度映射（ARCH原始列名 -> 标准列名）
+column_mappings:
+  school_name:
+    - "School"
+    - "School Name"
+    - "Institution"
+  
+  complex_area:
+    - "Complex Area"
+    - "Complex"
+  
+  proficiency_rate:
+    - "Proficiency"
+    - "% Proficient"
+    - "Percent Proficient"
+    - "Meets+Exceeds %"
+  
+  participation_rate:
+    - "Participation Rate"
+    - "% Tested"
+    - "Tested %"
+  
+  year:
+    - "Year"
+    - "School Year"
+    - "SY"
